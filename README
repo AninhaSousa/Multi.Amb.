@@ -1,0 +1,244 @@
+# 🐳 Projeto Docker Compose: MongoDB + MySQL
+
+## 📌 Objetivo
+
+Configurar um ambiente com dois bancos de dados (MongoDB e MySQL) utilizando Docker Compose, garantindo:
+
+* Execução simultânea dos containers
+* Comunicação entre eles via network compartilhada
+* Persistência de dados com volumes
+* Teste completo de funcionamento
+
+---
+
+## 🧱 Estrutura do Projeto
+
+Arquivo principal:
+
+```
+docker-compose.yml
+```
+
+---
+
+## ⚙️ Configuração do Docker Compose
+
+```yaml
+services:
+  mongodb:
+    image: mongo:6
+    container_name: mongodb_container
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - minha_rede
+
+  mysql:
+    image: mysql:8
+    container_name: mysql_container
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: meu_banco
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - minha_rede
+
+networks:
+  minha_rede:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  mysql_data:
+```
+
+---
+
+## 🚀 Passo a passo de execução
+
+### 1. Subir os containers
+
+```bash
+docker compose up -d
+```
+
+---
+
+### 2. Verificar containers ativos
+
+```bash
+docker ps
+```
+
+Containers esperados:
+
+* mongodb_container
+* mysql_container
+
+---
+
+## 🧪 Testes de funcionamento
+
+---
+
+### 🔹 Teste do MongoDB
+
+Entrar no container:
+
+```bash
+docker exec -it mongodb_container mongosh
+```
+
+Executar:
+
+```js
+use teste
+db.usuarios.insertOne({ nome: "Ana", idade: 20 })
+db.usuarios.find()
+```
+
+✔️ Resultado esperado: documento inserido e retornado na consulta
+
+---
+
+### 🔹 Teste do MySQL
+
+Entrar no container:
+
+```bash
+docker exec -it mysql_container mysql -u root -p
+```
+
+Senha:
+
+```
+root
+```
+
+Executar:
+
+```sql
+USE meu_banco;
+
+CREATE TABLE usuarios (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nome VARCHAR(100)
+);
+
+INSERT INTO usuarios (nome) VALUES ("Ana");
+
+SELECT * FROM usuarios;
+```
+
+✔️ Resultado esperado: registro exibido na tabela
+
+---
+
+## 💾 Teste de persistência (volumes)
+
+### 1. Derrubar os containers
+
+```bash
+docker compose down
+```
+
+### 2. Subir novamente
+
+```bash
+docker compose up -d
+```
+
+### 3. Validar dados
+
+MongoDB:
+
+```js
+db.usuarios.find()
+```
+
+MySQL:
+
+```sql
+SELECT * FROM usuarios;
+```
+
+✔️ Se os dados continuarem → persistência funcionando
+
+---
+
+## 🌐 Teste de network compartilhada
+
+Executar um container auxiliar:
+
+```bash
+docker run -it --network trab_minha_rede alpine sh
+```
+
+Instalar ferramenta:
+
+```sh
+apk add iputils
+```
+
+Testar comunicação:
+
+```sh
+ping mongodb
+```
+
+✔️ Resultado esperado: resposta do host mongodb
+
+---
+
+## 🧠 Conceitos aplicados
+
+### 🔸 Containers
+
+Ambientes isolados que executam aplicações de forma independente.
+
+### 🔸 Docker Compose
+
+Ferramenta para definir e gerenciar múltiplos containers com um único arquivo.
+
+### 🔸 Network (bridge)
+
+Permite comunicação entre containers usando nome do serviço como host.
+
+### 🔸 Volumes
+
+Responsáveis por armazenar dados fora do container, garantindo persistência.
+
+---
+
+## ✅ Conclusão
+
+O projeto foi configurado com sucesso, atendendo todos os requisitos:
+
+* Dois containers funcionando simultaneamente
+* Comunicação entre serviços via rede compartilhada
+* Persistência de dados garantida por volumes
+* Testes de inserção e consulta realizados com sucesso
+* Ambiente pronto para integração com aplicações
+
+---
+
+## 📎 Observações
+
+* MongoDB utiliza porta 27017
+* MySQL utiliza porta 3307 (evitando conflito com porta padrão 3306)
+* Os dados permanecem mesmo após reinicialização dos containers
+
+---
+
+Se quiser, posso te ajudar a adaptar esse README pro padrão do GitHub (com badges, prints e organização mais profissional).
+
+🚀Autor AninhaSousa🚀
